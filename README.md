@@ -8,8 +8,6 @@ A complete, original curling match under the northern lights — one HTML
 file, no network requests, no external assets, plays offline in any
 desktop browser.
 
-![Aim: predicted curl path, stopping reticle, draw/takeout weight zones](screenshots/2-aim.png)
-
 ## The match
 
 You are **RED**. **Blue** is an AI skip that reads the house: it draws to

@@ -3,7 +3,7 @@
 // (/output in the grader, MAKEFUN_OUTPUT_DIR locally, e.g. out/) and writes
 // dossier.json with the vendored make.fun library, so the dossier matches
 // the gate's byte-for-byte rebuild.
-import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier, DossierError, type DossierCaps } from "./vendor/makefun-game.ts";
@@ -15,7 +15,16 @@ mkdirSync(out, { recursive: true });
 cpSync(join(root, "game"), join(out, "game"), { recursive: true });
 mkdirSync(join(out, "screenshots"), { recursive: true });
 if (existsSync(join(root, "screenshots"))) {
-  cpSync(join(root, "screenshots"), join(out, "screenshots"), { recursive: true });
+  // Screenshots are stored as base64 text (screenshots/*.png.b64) so the
+  // repository stays text-only; decode them back to PNGs for the dossier.
+  for (const name of readdirSync(join(root, "screenshots"))) {
+    if (name.endsWith(".png.b64")) {
+      const b64 = readFileSync(join(root, "screenshots", name), "utf8").trim();
+      writeFileSync(join(out, "screenshots", name.slice(0, -4)), Buffer.from(b64, "base64"));
+    } else if (name.endsWith(".png")) {
+      cpSync(join(root, "screenshots", name), join(out, "screenshots", name));
+    }
+  }
 }
 
 // The scorer's caps for this bounty (kit.json / gate): text cap shapes the
