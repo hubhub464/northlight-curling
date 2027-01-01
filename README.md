@@ -19,9 +19,11 @@ stone — goes to the team that did not score.
 
 ## How a throw works
 
-1. **Aim** with the mouse. A dotted line predicts the stone's curling
-   path, with a reticle where it will stop and a call on the shot
-   ("DRAW — IN THE HOUSE" / "TAKEOUT WEIGHT").
+1. **Aim** with the mouse (Up/Down fine-tunes). The dotted line is an
+   exact simulation of the real physics — same friction, same curl —
+   ending in a reticle where the stone will stop, or at first contact,
+   with a call on the shot ("DRAW — IN THE HOUSE" / "TAKEOUT —
+   CONTACT!" / "TOO LIGHT — HOG LINE!").
 2. **Set the curl** with A/D — the spin dial shows left, straight or
    right. Curl bites harder as the stone slows, like real ice.
 3. **Hold** mouse or SPACE to charge. The power meter marks the DRAW
@@ -31,9 +33,13 @@ stone — goes to the team that did not score.
    brush marks and ice spray, and carries the stone farther — save a
    light draw or hold the line on a takeout.
 
-Collisions are elastic with takeouts, guards and raises; hard hits
-shake the sheet, spray ice and crack through the speakers. Hog line,
-tee line and back line are all in play. A live **"★ RED LYING 2"**
+Collisions are elastic with takeouts, guards and raises, integrated in
+fixed substeps so hard hits never tunnel; they shake the sheet, spray
+ice and crack through the speakers. The hog-line rule is enforced — a
+stone that stops short of the red line without touching another is
+removed. A live speed meter shows the running stone and lights up
+while your sweeping is actually cutting friction. P pauses, M mutes,
+H opens the how-to-play card. A live **"★ RED LYING 2"**
 readout and a gold ring on the shot stone tell you the score situation
 at every moment, and the scoreboard tracks ends, stones remaining and
 who holds the hammer.
@@ -46,6 +52,23 @@ snow and floodlight glow around a sponsor-board sheet. Granite stones
 with speckled bodies, coloured caps, rotating handles, ice reflections
 and trails. Confetti when you take an end or the cup.
 
+## Architecture (single file, clear modules)
+
+- **Physics core** — fixed-substep integrator; friction and curl that
+  bites as speed drops; the aim prediction is the same simulation run
+  forward, so the dotted line never lies. Elastic stone collisions,
+  hog-line rule, sweeping that locally cuts friction.
+- **AI skip** — reads the house every throw: draws to the button when
+  open, guards in front when lying shot late in the end, calls the
+  takeout on the current shot stone, and plays a freeze/raise when a
+  direct hit is blocked. Weight scales with distance to target.
+- **Match engine** — ends, hammer rotation, real curling scoring
+  (closest stone's team scores one per stone beating the opponent's
+  best), live "lying" computation after every stone.
+- **Presentation** — canvas renderer: aurora sky, pebbled ice, brush
+  marks that persist, ice spray particles, screen shake on takeouts,
+  synthesized WebAudio sounds (release, sweep, collision, scoring).
+
 ## Run it
 
 ```sh
@@ -53,8 +76,9 @@ open game/index.html   # or serve the folder: npx serve .
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # writes out/ with the game, screenshots and dossier.json
 ```
 
-Controls: mouse aim · A/D spin · hold & release to throw · wiggle to
-sweep · R restart. Touch works too.
+Controls: mouse aim · A/D spin · Up/Down fine aim · hold & release to
+throw · wiggle to sweep · P pause · M mute · H help · R restart.
+Touch works too, including touch sweeping.
 
 ---
 
